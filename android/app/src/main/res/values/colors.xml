@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#E8506E</color>
+    <color name="colorPrimaryDark">#D63C62</color>
+    <color name="colorAccent">#E8506E</color>
+    <color name="widget_bg">#FFFFFF</color>
+    <color name="widget_text">#3B2A2E</color>
+    <color name="widget_muted">#8D7479</color>
+    <color name="widget_love_start">#FF8A7A</color>
+    <color name="widget_love_end">#E8506E</color>
+</resources>

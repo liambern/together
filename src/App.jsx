@@ -1,0 +1,79 @@
+import { useEffect } from 'react';
+import { useStore, settingsOf, setErrorHandler } from './lib/store.js';
+import { useRoute, go } from './lib/router.js';
+import { listenForRoutes } from './lib/native.js';
+import { Toasts, toast } from './components/ui.jsx';
+import Setup from './pages/Setup.jsx';
+import Home from './pages/Home.jsx';
+import Work from './pages/Work.jsx';
+import Together from './pages/Together.jsx';
+import Plans from './pages/Plans.jsx';
+import Groceries from './pages/Groceries.jsx';
+import Settings from './pages/Settings.jsx';
+
+setErrorHandler((m) => toast(m));
+
+export default function App() {
+  const { session, entries, status } = useStore();
+  const route = useRoute();
+  const settings = settingsOf(entries).data;
+
+  useEffect(() => listenForRoutes(go), []);
+
+  if (!session) {
+    return (
+      <>
+        <Setup />
+        <Toasts />
+      </>
+    );
+  }
+
+  const tabs = [
+    { path: '/', label: 'Home', icon: '🏠' },
+    { path: '/work', label: settings.workerName || 'Work', icon: '💼' },
+    { path: '/together', label: 'Together', icon: '💞' },
+    { path: '/plans', label: 'Plans', icon: '🗓️' },
+    { path: '/groceries', label: 'Groceries', icon: '🛒' },
+  ];
+
+  const props = { entries, settings, session };
+  let page;
+  switch (route) {
+    case '/work': page = <Work {...props} />; break;
+    case '/together': page = <Together {...props} />; break;
+    case '/plans': page = <Plans {...props} />; break;
+    case '/groceries': page = <Groceries {...props} />; break;
+    case '/settings': page = <Settings {...props} />; break;
+    default: page = <Home {...props} />;
+  }
+
+  return (
+    <div className="app">
+      <header className="topbar">
+        <button className="brand" onClick={() => go('/')}>
+          <span className="brand-heart">♥</span> Together
+        </button>
+        <div className="topbar-right">
+          {session.mode === 'demo' && <span className="pill pill-warn">Demo</span>}
+          {status === 'offline' && <span className="pill pill-warn">Offline</span>}
+          <button className="icon-btn" aria-label="Settings" onClick={() => go('/settings')}>⚙️</button>
+        </div>
+      </header>
+      <main className="content" key={route}>{page}</main>
+      <nav className="tabbar">
+        {tabs.map((t) => (
+          <button
+            key={t.path}
+            className={'tab' + (route === t.path ? ' active' : '')}
+            onClick={() => go(t.path)}
+          >
+            <span className="tab-icon">{t.icon}</span>
+            <span className="tab-label">{t.label}</span>
+          </button>
+        ))}
+      </nav>
+      <Toasts />
+    </div>
+  );
+}

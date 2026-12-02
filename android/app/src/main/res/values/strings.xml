@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Together</string>
+    <string name="title_activity_main">Together</string>
+    <string name="package_name">app.together.home</string>
+    <string name="custom_url_scheme">app.together.home</string>
+    <string name="widget_us_label">Next together</string>
+    <string name="widget_groceries_label">🛒 Groceries</string>
+    <string name="widget_loading">…</string>
+    <string name="widget_us_name">Together · next day</string>
+    <string name="widget_us_description">Countdown to your next day together, plus today\'s shift</string>
+    <string name="widget_groceries_name">Together · groceries</string>
+    <string name="widget_groceries_description">Your shared grocery list</string>
+</resources>

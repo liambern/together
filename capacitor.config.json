@@ -1,0 +1,12 @@
+{
+  "appId": "app.together.home",
+  "appName": "Together",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https",
+    "errorPath": "offline.html"
+  },
+  "android": {
+    "backgroundColor": "#fff7f5"
+  }
+}
