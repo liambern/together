@@ -25,6 +25,13 @@ Widgets:
 
 Tap a widget to open the app on that page.
 
+### Google Calendar (one-way)
+**⚙️ Settings → Google Calendar** gives two private calendar links:
+- **Diana's work**: her shifts, for her own Google account.
+- **Days together + plans**: for both accounts.
+
+Google Calendar subscribes to them, so anything added, edited or deleted in the app shows up there too. Events keep a stable ID, so changes update in place. Google refreshes subscribed calendars every few hours, so it isn't instant. Editing in Google Calendar doesn't change the app. Needs [`supabase/calendar.sql`](supabase/calendar.sql) run once.
+
 ---
 
 ## One-time setup

@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { useStore, settingsOf, setErrorHandler } from './lib/store.js';
+import { useStore, settingsOf, setErrorHandler, saveSettings } from './lib/store.js';
+import { browserTimeZone } from './lib/calendar.js';
 import { useRoute, go } from './lib/router.js';
 import { listenForRoutes } from './lib/native.js';
 import { Toasts, toast } from './components/ui.jsx';
@@ -19,6 +20,13 @@ export default function App() {
   const settings = settingsOf(entries).data;
 
   useEffect(() => listenForRoutes(go), []);
+
+  // Calendar feeds need the couple's time zone; remember it once data has loaded.
+  const needsTimeZone = session?.mode === 'cloud' && status === 'ok' && !settings.timeZone;
+  useEffect(() => {
+    const tz = browserTimeZone();
+    if (needsTimeZone && tz) saveSettings({ timeZone: tz });
+  }, [needsTimeZone]);
 
   if (!session) {
     return (

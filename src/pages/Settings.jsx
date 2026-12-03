@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { saveSettings, updateSession, signOut, refresh, useStore } from '../lib/store.js';
 import { APP_DOWNLOAD_URL } from '../config.js';
 import { isNative } from '../lib/native.js';
 import { toast } from '../components/ui.jsx';
+import { calendarToken, feedUrl, googleSubscribeUrl, checkFeed } from '../lib/calendar.js';
 
 export async function shareInvite(code) {
   const link = `${location.origin}${location.pathname}#join=${code}`;
@@ -104,6 +105,8 @@ export default function Settings({ entries, settings, session }) {
         )}
       </div>
 
+      {session.mode === 'cloud' && <CalendarCard session={session} settings={settings} />}
+
       <div className="card">
         <div className="card-label">Sync</div>
         <div className="row-line">
@@ -126,6 +129,76 @@ export default function Settings({ entries, settings, session }) {
       >
         Disconnect this phone
       </button>
+    </div>
+  );
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('Link copied');
+  } catch {
+    prompt('Copy this link:', text);
+  }
+}
+
+function CalendarCard({ session, settings }) {
+  const who = settings.workerName || 'Diana';
+  const [token, setToken] = useState('');
+  const [state, setState] = useState('checking');
+
+  useEffect(() => {
+    let alive = true;
+    calendarToken(session.couple).then(async (t) => {
+      if (!alive) return;
+      setToken(t);
+      const s = await checkFeed(feedUrl(session, t, 'us'));
+      if (alive) setState(s);
+    });
+    return () => { alive = false; };
+  }, [session]);
+
+  const feeds = [
+    { id: 'work', icon: '💼', title: `${who}’s work`, who: `Add in ${who}’s Google account` },
+    { id: 'us', icon: '💗', title: 'Days together + plans', who: 'Add in both of your Google accounts' },
+  ];
+
+  return (
+    <div className="card">
+      <div className="card-label">📅 Google Calendar</div>
+      <p className="hint cal-intro">
+        Show the app in Google Calendar. It’s one-way: change things here and the calendar follows —
+        edits and deletions too. Google refreshes every few hours, so changes aren’t instant.
+      </p>
+      {state === 'missing' && (
+        <p className="error small">Calendar links aren’t switched on in the database yet (run supabase/calendar.sql).</p>
+      )}
+      {state === 'error' && <p className="error small">Couldn’t check the calendar links — are you online?</p>}
+      {token && feeds.map((f) => {
+        const url = feedUrl(session, token, f.id);
+        return (
+          <div className="feed" key={f.id}>
+            <div className="feed-title">{f.icon} {f.title}</div>
+            <div className="muted small">{f.who}</div>
+            <div className="btn-row feed-btns">
+              <a className="btn btn-small btn-primary" href={googleSubscribeUrl(url)} target="_blank" rel="noreferrer">
+                Add to Google Calendar
+              </a>
+              <button className="btn btn-small" onClick={() => copyText(url)}>Copy link</button>
+            </div>
+          </div>
+        );
+      })}
+      <details className="history">
+        <summary className="muted small">Button didn’t work? Add it by hand</summary>
+        <ol className="steps small">
+          <li>Tap <b>Copy link</b> above.</li>
+          <li>On a computer, open <b>calendar.google.com</b> (signed in to the right account).</li>
+          <li>Next to <b>Other calendars</b>, click <b>+</b> → <b>From URL</b>, paste, and click <b>Add calendar</b>.</li>
+          <li>On the phone: Google Calendar app → ☰ → Settings → tap the new calendar → turn on <b>Sync</b>.</li>
+        </ol>
+      </details>
+      <p className="hint">Keep these links private: anyone with one can see that calendar (but can’t change anything).</p>
     </div>
   );
 }
