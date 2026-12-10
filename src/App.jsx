@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useStore, settingsOf, setErrorHandler, saveSettings } from './lib/store.js';
+import { useStore, settingsOf, setErrorHandler, saveSettings, sameName } from './lib/store.js';
 import { browserTimeZone } from './lib/calendar.js';
 import { useRoute, go } from './lib/router.js';
 import { listenForRoutes } from './lib/native.js';
@@ -11,6 +11,7 @@ import Together from './pages/Together.jsx';
 import Plans from './pages/Plans.jsx';
 import Groceries from './pages/Groceries.jsx';
 import Settings from './pages/Settings.jsx';
+import Gifts from './pages/Gifts.jsx';
 
 setErrorHandler((m) => toast(m));
 
@@ -28,6 +29,14 @@ export default function App() {
     if (needsTimeZone && tz) saveSettings({ timeZone: tz });
   }, [needsTimeZone]);
 
+  // Remember who the two of you are (used for the two sides of Gifts).
+  const me = (session?.me || '').trim();
+  const people = settings.people || [];
+  const needsPerson = session?.mode === 'cloud' && status === 'ok' && me && !people.some((p) => sameName(p, me));
+  useEffect(() => {
+    if (needsPerson) saveSettings({ people: [...people, me] });
+  }, [needsPerson]);
+
   if (!session) {
     return (
       <>
@@ -43,6 +52,7 @@ export default function App() {
     { path: '/together', label: 'Together', icon: '💞' },
     { path: '/plans', label: 'Plans', icon: '🗓️' },
     { path: '/groceries', label: 'Groceries', icon: '🛒' },
+    { path: '/gifts', label: 'Gifts', icon: '🎁' },
   ];
 
   const props = { entries, settings, session };
@@ -53,6 +63,7 @@ export default function App() {
     case '/plans': page = <Plans {...props} />; break;
     case '/groceries': page = <Groceries {...props} />; break;
     case '/settings': page = <Settings {...props} />; break;
+    case '/gifts': page = <Gifts {...props} />; break;
     default: page = <Home {...props} />;
   }
 

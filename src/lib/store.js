@@ -36,7 +36,24 @@ export const DEFAULT_SETTINGS = {
   anniversary: '',
   weekStart: null, // null = follow phone locale
   shiftTypes: DEFAULT_SHIFTS,
+  people: [], // the two of you, by name — filled in automatically as each phone opens the app
 };
+
+/** Names are typed by hand on each phone, so compare loosely. */
+export const sameName = (a, b) => (a || '').trim().toLowerCase() === (b || '').trim().toLowerCase();
+
+/** Rename a person everywhere (shared people list + their gift wishes). */
+export function renamePerson(oldName, newName) {
+  if (!newName || sameName(oldName, newName)) return;
+  const { data } = settingsOf(entries);
+  const people = data.people || [];
+  if (people.some((p) => sameName(p, oldName))) {
+    saveSettings({ people: people.map((p) => (sameName(p, oldName) ? newName : p)) });
+  }
+  entries
+    .filter((e) => e.kind === 'gift' && sameName(e.data.owner, oldName))
+    .forEach((e) => update(e.id, { owner: newName }));
+}
 
 // ---------------------------------------------------------------- state
 let session = read(LS_SESSION, null); // { mode: 'cloud'|'demo', url, key, couple, me }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { saveSettings, updateSession, signOut, refresh, useStore } from '../lib/store.js';
+import { saveSettings, updateSession, signOut, refresh, useStore, renamePerson } from '../lib/store.js';
 import { APP_DOWNLOAD_URL } from '../config.js';
 import { isNative } from '../lib/native.js';
 import { toast } from '../components/ui.jsx';
@@ -55,7 +55,7 @@ export default function Settings({ entries, settings, session }) {
         <div className="card-label">You (this phone)</div>
         <label className="field">
           <span>Your name</span>
-          <LazyInput value={session.me} onSave={(v) => updateSession({ me: v.trim() })} />
+          <LazyInput value={session.me} onSave={(v) => { renamePerson(session.me, v.trim()); updateSession({ me: v.trim() }); }} />
         </label>
       </div>
 
